@@ -1,16 +1,12 @@
 package com.anrisys.teamflow.auth.domain.repository;
 
-import java.time.Instant;
 import java.util.Optional;
 
-import com.anrisys.teamflow.auth.domain.model.User;
+import com.anrisys.teamflow.auth.domain.entity.AuthSession;
+import com.anrisys.teamflow.auth.domain.valueobjects.SessionId;
 
 public interface AuthRepository {
-	User save(User user);
-	Optional<User> findByEmail(String email);
-	Optional<User> findById(String userId);
-	Optional<User> findByRefreshTokenHash(String refreshTokenHash);
-	boolean existsByEmail(String email);
-	void updateRefreshToken(String userId, String refreshTokenHash, Instant expiresAt);
-	void clearRefreshToken(String userId);
+	AuthSession save(AuthSession session);
+	Optional<AuthSession> findBySessionId(SessionId sessionId);
+	void deleteRefreshToken(AuthSession session);
 }

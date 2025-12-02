@@ -1,45 +1,95 @@
 package com.anrisys.teamflow.chat.domain.model;
 
-import java.math.BigInteger;
 import java.time.Instant;
-import java.util.UUID;
+
+import com.anrisys.teamflow.chat.infrastructure.entity.MessageEntity;
+import com.anrisys.teamflow.shared.objects.UserId;
 
 public class Message {
-	private final UUID id;
-	private final BigInteger chatId;
-	private final UUID sender;
-	private final UUID recepient;
-	private final Instant createdAt;
+	public enum MessageStatus {
+		READ,
+		SENT,
+		DELIVERED
+	}
+	
+	private final MessageId id;
+	private final ChatId chatId;
+	private final UserId senderId;
+	private final UserId recipientId;
 	private String content;
-	protected Message(UUID id, BigInteger chatId, UUID sender, UUID recepient, Instant createdAt,
-			String content) {
-		super();
+	private MessageStatus status;
+	private final Instant createdAt;
+	
+	private Message(MessageId id, ChatId chatId, UserId senderId, UserId recipientId, String content,
+			MessageStatus status, Instant createdAt) {
 		this.id = id;
 		this.chatId = chatId;
-		this.sender = sender;
-		this.recepient = recepient;
-		this.createdAt = createdAt;
+		this.senderId = senderId;
+		this.recipientId = recipientId;
 		this.content = content;
+		this.status = status;
+		this.createdAt = createdAt;
 	}
-	public UUID getId() {
+
+	public static Message fromDB(MessageEntity entity) {
+		return new Message(
+				new MessageId(entity.getId()), 
+				new ChatId(entity.getChatId()), 
+				new UserId(entity.getSenderId()), 
+				new UserId(entity.getRecipientId()),
+				entity.getContent(), 
+				MessageStatus.valueOf(entity.getStatus()),
+				entity.getCreatedAt()
+		);
+	}
+	
+	public static Message createMessage(MessageId id, ChatId chatId, UserId sender, UserId recipient, String content, Instant createdAt) {
+		return new Message(id, chatId, sender, recipient, content, MessageStatus.SENT, createdAt);
+	}
+	
+	public String getMessagePreview() {
+		String preview = "";
+		if (content.length() < 100) {
+			preview = content;
+		} else {
+			preview = content.substring(0, 100);
+		}
+		return preview;
+	}
+
+	public MessageId getId() {
 		return id;
 	}
-	public BigInteger getChatId() {
+
+	public ChatId getChatId() {
 		return chatId;
 	}
-	public UUID getSender() {
-		return sender;
+
+	public UserId getSenderId() {
+		return senderId;
 	}
-	public UUID getRecepient() {
-		return recepient;
+
+	public UserId getRecipientId() {
+		return recipientId;
 	}
-	public Instant getCreatedAt() {
-		return createdAt;
-	}
+
 	public String getContent() {
 		return content;
 	}
+
+	public MessageStatus getStatus() {
+		return status;
+	}
+
+	public Instant getCreatedAt() {
+		return createdAt;
+	}
+
 	public void setContent(String content) {
 		this.content = content;
+	}
+
+	public void setStatus(MessageStatus status) {
+		this.status = status;
 	}
 }
