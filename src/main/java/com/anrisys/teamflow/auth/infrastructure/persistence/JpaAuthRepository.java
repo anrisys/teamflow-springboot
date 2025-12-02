@@ -1,67 +1,36 @@
 package com.anrisys.teamflow.auth.infrastructure.persistence;
 
-import java.time.Instant;
 import java.util.Optional;
-import java.util.UUID;
 
-import com.anrisys.teamflow.auth.domain.model.User;
+import com.anrisys.teamflow.auth.domain.entity.AuthSession;
 import com.anrisys.teamflow.auth.domain.repository.AuthRepository;
-import com.anrisys.teamflow.auth.infrastructure.entity.UserEntity;
-import com.anrisys.teamflow.auth.infrastructure.persistence.mapper.UserMapper;
+import com.anrisys.teamflow.auth.domain.valueobjects.SessionId;
+import com.anrisys.teamflow.auth.infrastructure.model.AuthSessionEntity;
+import com.anrisys.teamflow.auth.infrastructure.persistence.mapper.AuthSessionMapper;
 
 public class JpaAuthRepository implements AuthRepository {
-	private SpringDataAuthRepository springDataAuthRepository;
-	private UserMapper mapper;
+	private final AuthSessionMapper sessionMapper;
+	private final SpringDataAuthRepository springDataAuthRepository;
 
-	protected JpaAuthRepository(SpringDataAuthRepository springDataAuthRepository, UserMapper mapper) {
-		super();
+	public JpaAuthRepository(AuthSessionMapper sessionMapper, SpringDataAuthRepository springDataAuthRepository) {
+		this.sessionMapper = sessionMapper;
 		this.springDataAuthRepository = springDataAuthRepository;
-		this.mapper = mapper;
 	}
 
 	@Override
-	public User save(User user) {
-		UserEntity entity = mapper.toEntity(user);
-		UserEntity savedEntity = springDataAuthRepository.save(entity);
-		return mapper.toDomain(savedEntity);
+	public AuthSession save(AuthSession session) {
+		AuthSessionEntity entity = sessionMapper.toEntity(session);
+		AuthSessionEntity savedEntity = springDataAuthRepository.save(entity);
+		return sessionMapper.toDomain(savedEntity);
 	}
 
 	@Override
-	public Optional<User> findByEmail(String email) {
-		return springDataAuthRepository.findByEmail(email).map(mapper::toDomain);
+	public Optional<AuthSession> findBySessionId(SessionId sessionId) {
+		return springDataAuthRepository.findBySessionId(sessionId.value()).map((session) -> sessionMapper.toDomain(session));
 	}
 
 	@Override
-	public boolean existsByEmail(String email) {
-		return springDataAuthRepository.existsByEmail(email);
+	public void deleteRefreshToken(AuthSession session) {
+		springDataAuthRepository.delete(sessionMapper.toEntity(session));
 	}
-
-	@Override
-	public Optional<User> findById(String userId) {
-		return springDataAuthRepository.findByPublicId(UUID.fromString(userId)).map(mapper::toDomain);
-	}
-
-	@Override
-	public Optional<User> findByRefreshTokenHash(String refreshTokenHash) {
-		return springDataAuthRepository.findByRefreshTokenHash(refreshTokenHash).map(mapper::toDomain);
-	}
-
-	@Override
-	public void updateRefreshToken(String userId, String refreshTokenHash, Instant expiresAt) {
-        springDataAuthRepository.findByPublicId(UUID.fromString(userId)).ifPresent(userEntity -> {
-            userEntity.setRefreshTokenHash(refreshTokenHash);
-            userEntity.setRefreshTokenExpiresAt(expiresAt);
-            springDataAuthRepository.save(userEntity);
-        });
-	}
-
-	@Override
-	public void clearRefreshToken(String userId) {
-        springDataAuthRepository.findByPublicId(UUID.fromString(userId)).ifPresent(userEntity -> {
-            userEntity.setRefreshTokenHash(null);
-            userEntity.setRefreshTokenExpiresAt(null);
-            springDataAuthRepository.save(userEntity);
-        });
-	}
-
 }

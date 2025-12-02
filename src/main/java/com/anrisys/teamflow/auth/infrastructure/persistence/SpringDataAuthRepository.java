@@ -5,11 +5,8 @@ import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.anrisys.teamflow.auth.infrastructure.entity.UserEntity;
+import com.anrisys.teamflow.auth.infrastructure.model.AuthSessionEntity;
 
-public interface SpringDataAuthRepository extends JpaRepository<UserEntity, Integer> {
-    Optional<UserEntity> findByEmail(String email);
-    Optional<UserEntity> findByPublicId(UUID publicId);
-    Optional<UserEntity> findByRefreshTokenHash(String refreshTokenHash);
-    boolean existsByEmail(String email);
+public interface SpringDataAuthRepository extends JpaRepository<AuthSessionEntity, Integer> {
+    Optional<AuthSessionEntity> findBySessionId(UUID sessionId);
 }

@@ -12,9 +12,9 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import com.anrisys.teamflow.auth.exceptions.EmailAlreadyExistsException;
 import com.anrisys.teamflow.shared.exceptions.common.AccessDeniedException;
 import com.anrisys.teamflow.shared.exceptions.common.ResourceNotFoundException;
+import com.anrisys.teamflow.users.exceptions.EmailAlreadyExistsException;
 
 import jakarta.persistence.EntityNotFoundException;
 

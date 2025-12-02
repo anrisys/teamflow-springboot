@@ -10,5 +10,10 @@ spring:
     password: your_postgres_password
 
 app:
+  security:
+    token-hashing:
+      secret: "${TOKEN_HASHING_SECRET:your-super-secure-random-secret-key-at-least-32-chars-long}"
+      
   jwt:
-    secret: "your-local-jwt-secret-key-change-this-in-production"
+    access-token-expiration: 900        # 15 minutes
+    refresh-token-expiration: 1209600   # 14 days
